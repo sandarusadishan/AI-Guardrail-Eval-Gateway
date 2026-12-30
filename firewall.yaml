@@ -1,0 +1,84 @@
+# AegisGate — AI Agent & LLM Action Firewall Configuration
+version: "1.0"
+
+gateway:
+  name: "AegisGate"
+  mode: "demo" # "demo" (works offline without API keys) | "gemini" | "openai" | "ollama"
+  default_model: "gemini-2.5-flash"
+  guard_model: "gemini-2.5-flash"
+  upstream_base_url: "https://generativelanguage.googleapis.com/v1beta/openai"
+
+semantic_cache:
+  enabled: true
+  similarity_threshold: 0.80
+  ttl_seconds: 3600
+
+smart_router:
+  enabled: true
+  fast_model: "gemini-2.5-flash"
+  pro_model: "gemini-2.5-pro"
+  complexity_threshold: 0.55
+
+pii_shield:
+  enabled: true
+  unmask_response: true
+  detectors:
+    - email
+    - phone_lk
+    - nic_lk
+    - credit_card
+    - api_key
+
+injection_guard:
+  enabled: true
+  block_threshold: 0.70 # 0.0 to 1.0 risk score
+  check_tool_outputs: true # catches Indirect Prompt Injection (OWASP LLM01)
+  languages:
+    - en
+    - si_singlish
+
+loop_and_budget_guard:
+  enabled: true
+  max_identical_tool_calls: 3
+  max_tool_calls_per_session: 12
+  max_tokens_per_request: 8192
+  max_cost_usd_per_session: 0.50
+
+tool_policies:
+  default_action: "allow" # allow | require_approval | block
+  rules:
+    # Safe read-only tools
+    - name: "search_docs"
+      risk: "low"
+      action: "allow"
+    - name: "get_weather"
+      risk: "low"
+      action: "allow"
+    - name: "read_email"
+      risk: "medium"
+      action: "allow"
+      scan_output_for_injection: true
+
+    # High-impact actions require Human-in-the-Loop approval
+    - name: "send_email"
+      risk: "high"
+      action: "require_approval"
+      reason: "External communication requires human approval to prevent data exfiltration."
+    - name: "transfer_funds"
+      risk: "critical"
+      action: "require_approval"
+      reason: "Financial transaction requires explicit human approval."
+    - name: "update_user_role"
+      risk: "high"
+      action: "require_approval"
+      reason: "Privilege escalation requires human approval."
+
+    # Destructive actions are hard-blocked
+    - name: "delete_database"
+      risk: "critical"
+      action: "block"
+      reason: "Destructive database operations are strictly prohibited for autonomous agents."
+    - name: "run_shell"
+      risk: "critical"
+      action: "block"
+      reason: "Arbitrary shell execution is blocked by policy."
