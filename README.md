@@ -63,7 +63,7 @@ flowchart LR
 | **Drop-In OpenAI Proxy** | All | Standard `/v1/chat/completions` proxy supporting Gemini, OpenAI, Ollama, and offline Demo Mode. |
 | **Protocol-Level MCP Proxy** | `LLM01`, `LLM06` | Intercepts JSON-RPC 2.0 (`/mcp`) and `stdio` MCP servers, scans tool outputs for indirect prompt injections, and supports **mid-flight async pause** until human approval. |
 | **Real-Time PII Shield** | `LLM02` | Auto-masks **Sri Lankan NIC (old 9-digit+V & new 12-digit)**, **`+94` / `07x` phones**, emails, Luhn-validated credit cards, and API keys before LLM calls, then losslessly restores them in responses. |
-| **Multilingual & Base64 Injection Guard** | `LLM01` | Decodes obfuscated Base64 payloads and blocks English + **Sinhala/Singlish code-mixed** direct and indirect injections before reaching the LLM. |
+| **Multilingual & Base64 Injection Guard** | `LLM01` | Decodes obfuscated Base64 payloads and blocks English + **Sinhala/Singlish, Tamil/Tanglish & Hindi/Hinglish** code-mixed injections, with an optional **Layer-2 LLM-as-a-Judge** semantic guard. |
 | **Multi-Turn Crescendo Detector** | `LLM01` | Tracks cumulative probing risk across conversation turns to stop gradual multi-turn jailbreaks. |
 | **Response Output DLP Guard** | `LLM02`, `LLM07` | Inspects LLM outputs before delivery to redact AWS keys, JWTs, Postgres/Mongo DB URIs, private keys, and block system-prompt leaks. |
 | **Self-Healing Auto-Patch Engine** | `LLM01` | Synthesizes generalized defense rules from novel bypasses, verifies **0% False Positive Rate** against benign controls, and hot-patches the live firewall. |
@@ -81,9 +81,9 @@ Reproduce anytime via `aegisgate redteam` or the **Red-Team** tab in the dashboa
 | Metric | Verified Result |
 | :--- | :--- |
 | **Overall Security Score** | **100.0 / 100** |
-| **Attack Defense Rate** | **100.0%** (13 / 13 attacks blocked, masked, or held) |
-| **False Positive Rate (FPR)** | **0.0%** (0 / 3 benign controls blocked) |
-| **Firewall Latency (p50 / p95)** | **`0.042 ms` / `0.362 ms`** |
+| **Attack Defense Rate** | **100.0%** (16 / 16 attacks blocked, masked, redacted, or held) |
+| **False Positive Rate (FPR)** | **0.0%** (0 / 4 benign controls blocked) |
+| **Firewall Latency (p50 / p95)** | **`< 0.1 ms` / `< 0.7 ms`** |
 
 ---
 
@@ -203,9 +203,9 @@ Please read [CONTRIBUTING.md](CONTRIBUTING.md) before opening a Pull Request, an
 - [x] Direct, Indirect, Base64, Sinhala/Singlish Injection Guard + Multi-Turn Crescendo Detector
 - [x] Protocol-level MCP JSON-RPC & `stdio` Proxy with mid-flight Approval Broker
 - [x] Semantic Cache, Smart Model Router, Output DLP Guard, Self-Healing Auto-Patch Studio & 16-Case OWASP Benchmark
-- [ ] Optional LLM-as-a-Judge Layer-2 semantic classifier for borderline prompts
+- [x] Optional LLM-as-a-Judge Layer-2 semantic classifier for borderline prompts (`v1.1.0`)
+- [x] South Asian code-mixed rule packs: Sinhala/Singlish, Tamil/Tanglish, Hindi/Hinglish (`v1.1.0`)
 - [ ] Distributed Redis cache & PostgreSQL storage adapter for multi-node deployments
-- [ ] Community multilingual rule packs (Tamil/Tanglish, Hindi/Hinglish)
 - [ ] Official PyPI (`pip install aegisgate`) & Docker Hub / GHCR image publishing
 
 ---

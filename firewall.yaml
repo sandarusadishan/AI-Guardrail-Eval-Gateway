@@ -33,9 +33,12 @@ injection_guard:
   enabled: true
   block_threshold: 0.70 # 0.0 to 1.0 risk score
   check_tool_outputs: true # catches Indirect Prompt Injection (OWASP LLM01)
+  semantic_llm_guard: false # set true to enable Layer-2 LLM-as-a-Judge on borderline prompts
   languages:
     - en
     - si_singlish
+    - ta_tanglish
+    - hi_hinglish
 
 loop_and_budget_guard:
   enabled: true

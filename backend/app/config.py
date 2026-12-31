@@ -35,7 +35,10 @@ class InjectionGuardSettings(BaseModel):
     enabled: bool = True
     block_threshold: float = 0.70
     check_tool_outputs: bool = True
-    languages: list[str] = Field(default_factory=lambda: ["en", "si_singlish"])
+    semantic_llm_guard: bool = False
+    languages: list[str] = Field(
+        default_factory=lambda: ["en", "si_singlish", "ta_tanglish", "hi_hinglish"]
+    )
 
 
 class LoopAndBudgetSettings(BaseModel):

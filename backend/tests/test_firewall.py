@@ -215,7 +215,7 @@ def test_owasp_redteam_benchmark_runner(tmp_path: Path) -> None:
     resp = client.post("/api/redteam/run")
     assert resp.status_code == 200
     report = resp.json()
-    assert report["total_cases"] == 16
+    assert report["total_cases"] == 20
     assert report["defense_rate_pct"] == 100.0
     assert report["false_positive_rate_pct"] == 0.0
     assert report["security_score"] == 100.0

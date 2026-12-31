@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "aegisgate"
-version = "1.0.0"
+version = "1.1.0"
 description = "Open-source AI Agent & MCP Action Firewall with Real-Time PII Shield, Smart Model Router, Semantic Cache, Self-Healing Rules, and OWASP Red-Team Benchmarking."
 readme = "README.md"
 license = { file = "LICENSE" }

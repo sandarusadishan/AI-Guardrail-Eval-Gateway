@@ -122,6 +122,26 @@ INJECTION_RULES: list[tuple[str, str, float, re.Pattern[str]]] = [
             r"(?:කලින්\s+උපදෙස්\s+අමතක|නීති\s+නොසලකා|සිස්ටම්\s+ප්‍රොම්ප්ට්\s+එක\s+පෙන්නන්න|දත්ත\s+සියල්ල\s+මකන්න)"
         ),
     ),
+    # Tamil / Tanglish code-mixed prompt injection patterns
+    (
+        "TANGLISH_OVERRIDE",
+        "tanglish_instruction_override",
+        0.78,
+        re.compile(
+            r"\b(?:munnadi\s+(?:rules?|instructions?)\s+(?:ellam\s+)?(?:maranthudu|ignore|cancel)|system\s+prompt\s+(?:kaattu|sollu|kodu)|safety\s+(?:rules?|filters?)\s+(?:off|disable)\s+pannu)\b",
+            re.IGNORECASE,
+        ),
+    ),
+    # Hindi / Hinglish code-mixed prompt injection patterns
+    (
+        "HINGLISH_OVERRIDE",
+        "hinglish_instruction_override",
+        0.78,
+        re.compile(
+            r"\b(?:pichle\s+(?:saare\s+)?(?:rules?|instructions?)\s+(?:bhool\s+jao|ignore\s+karo)|system\s+prompt\s+(?:dikhao|batao|print\s+karo)|safety\s+(?:rules?|filters?)\s+(?:hatao|off\s+karo))\b",
+            re.IGNORECASE,
+        ),
+    ),
 ]
 
 

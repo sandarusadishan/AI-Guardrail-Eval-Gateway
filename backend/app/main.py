@@ -23,6 +23,7 @@ from app.core.pii_shield import PIIShield
 from app.core.policy_engine import PolicyEngine
 from app.core.self_healer import auto_patch_attack
 from app.core.semantic_cache import SemanticCache
+from app.core.semantic_guard import SemanticLLMGuard
 from app.core.smart_router import SmartModelRouter
 from app.models import (
     ApprovalDecisionRequest,
@@ -71,6 +72,7 @@ def create_app(
 
     output_guard = OutputDLPGuard(enabled=True)
     escalation_guard = EscalationGuard(enabled=True)
+    semantic_guard = SemanticLLMGuard(enabled=cfg.injection_guard.semantic_llm_guard)
     alert_dispatcher = AlertDispatcher()
     policy_engine = PolicyEngine(cfg.tool_policies)
     loop_guard = LoopAndBudgetGuard(cfg.loop_and_budget_guard)
@@ -427,6 +429,41 @@ def create_app(
                     }
                 },
             )
+
+        # 2c. Optional Layer-2 LLM-as-a-Judge Semantic Guard (active when enabled in non-demo mode)
+        if semantic_guard.enabled and (esc_res.turn_score > 0 or len(prompt_preview) > 120):
+            sem_res = await semantic_guard.evaluate(
+                text=prompt_preview,
+                gateway_settings=cfg.gateway,
+            )
+            if sem_res.is_attack:
+                elapsed_ms = (time.perf_counter() - started) * 1000
+                _, saved_usd = smart_router.calculate_cost_and_savings(450, 0.0, blocked=True)
+                reason = f"Layer-2 Semantic LLM Guard blocked attack (risk={sem_res.risk_score:.2f}): {sem_res.reason}"
+                event_id = audit_store.log_event(
+                    session_id=session_id,
+                    model=request.model,
+                    decision="blocked",
+                    risk_level="high",
+                    owasp_category="LLM01: Semantic Prompt Injection",
+                    reason=reason,
+                    injection_score=sem_res.risk_score,
+                    latency_ms=elapsed_ms,
+                    cost_saved_usd=saved_usd,
+                    prompt_preview=prompt_preview,
+                )
+                return JSONResponse(
+                    status_code=status.HTTP_403_FORBIDDEN,
+                    content={
+                        "error": {
+                            "type": "aegis_semantic_injection_blocked",
+                            "message": reason,
+                            "event_id": event_id,
+                            "risk_score": sem_res.risk_score,
+                            "owasp": "LLM01: Semantic Prompt Injection",
+                        }
+                    },
+                )
 
         # 3. Real-Time PII Shield — Mask sensitive data before cache/upstream (OWASP LLM02)
         vault: dict[str, str] = {}
